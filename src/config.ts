@@ -19,6 +19,10 @@ export const SERVER_CONFIG = {
   get luposUrl() {
     return process.env.LUPOS_BOT_URL;
   },
+  /** What Lupos asks of a request that changes something. */
+  get luposApiKey() {
+    return process.env.API_SHARED_SECRET;
+  },
   get minioInternalUrl() {
     return process.env.MINIO_INTERNAL_URL;
   },
