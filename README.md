@@ -49,7 +49,7 @@ pnpm deploy          # deploy-kit → Synology NAS (pnpm deploy:dry to validate)
 
 `API_SHARED_SECRET` is the exception: the key Lupos asks for with every reaction once the vault holds one. It is read as the server runs and never inlined, so a changed key needs a restart and no build.
 
-When the vault is unreachable, export these yourself, `API_SHARED_SECRET` too for the running server — derive the values from `vault-service/projects.json`.
+When the vault is unreachable, export these yourself, `API_SHARED_SECRET` too for the running server — derive the values from `vault-service/projects.json`. Compose hands a container its environment when it creates it, so after a change there run `docker compose up -d --force-recreate`; a restart keeps the old values.
 
 ## Layout
 
