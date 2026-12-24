@@ -1,7 +1,7 @@
 // ============================================================
 // Clock Crew — Server Configuration
 // ============================================================
-// Every key here is listed in next.config.ts's SERVER_ENV_KEYS, so
+// Every key here but the last is listed in next.config.ts's SERVER_ENV_KEYS, so
 // the build inlines the vault's value and a standalone server that
 // cannot reach the vault still has it. Server-only: none of this is
 // ever bundled for the browser.
@@ -19,10 +19,6 @@ export const SERVER_CONFIG = {
   get luposUrl() {
     return process.env.LUPOS_BOT_URL;
   },
-  /** What Lupos asks of a request that changes something. */
-  get luposApiKey() {
-    return process.env.API_SHARED_SECRET;
-  },
   get minioInternalUrl() {
     return process.env.MINIO_INTERNAL_URL;
   },
@@ -35,5 +31,13 @@ export const SERVER_CONFIG = {
   },
   get sessionsServicePublicUrl() {
     return process.env.SESSIONS_SERVICE_PUBLIC_URL;
+  },
+  /**
+   * What Lupos asks of a request that changes something. Read as the server
+   * runs, from what boot.js took from the vault: inlined, a changed key
+   * would need a new build, and the build would hold a secret.
+   */
+  get luposApiKey() {
+    return process.env.API_SHARED_SECRET;
   },
 };
