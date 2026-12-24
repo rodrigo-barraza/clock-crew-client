@@ -25,6 +25,9 @@ export const discordConfig = {
   get luposUrl() {
     return SERVER_CONFIG.luposUrl;
   },
+  get luposApiKey() {
+    return SERVER_CONFIG.luposApiKey;
+  },
   get toolsServiceUrl() {
     return SERVER_CONFIG.toolsServiceUrl;
   },

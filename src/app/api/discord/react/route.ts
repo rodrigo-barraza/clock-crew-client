@@ -6,6 +6,7 @@
 // to the public whitelist; ids must be snowflakes.
 // ============================================================
 
+import { AUTH_HEADERS } from "@rodrigo-barraza/utilities-library/taxonomy";
 import {
   ALLOWED_CHANNELS,
   discordConfig,
@@ -43,10 +44,14 @@ export async function POST(request: Request) {
     return Response.json({ error: "Channel not allowed" }, { status: 403 });
   }
 
+  const { luposApiKey } = discordConfig;
   try {
     const response = await fetch(`${discordConfig.luposUrl}/guild/react`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...(luposApiKey && { [AUTH_HEADERS.apiKey]: luposApiKey }),
+      },
       body: JSON.stringify({
         guildId: discordConfig.guildId,
         channelId,
