@@ -20,8 +20,14 @@
 const VAULT_URL = process.env.VAULT_SERVICE_URL;
 const VAULT_TOKEN = process.env.VAULT_SERVICE_TOKEN;
 const FETCH_TIMEOUT_MS = 8_000;
-const MAX_RETRIES = 3;
+// After a host restart the vault can come up well after its clients; a client
+// that starts without its secrets runs broken (no auth secret) until someone
+// restarts it, so wait for the vault and exit if it never answers: the
+// container's restart policy then starts it again.
+const WAIT_MS = Number(process.env.VAULT_BOOT_WAIT_MS) || 180_000;
 const RETRY_DELAY_MS = 2_000;
+const MAX_DELAY_MS = 15_000;
+const STARTED = Date.now();
 
 async function fetchVaultSecrets(attempt = 1) {
   try {
@@ -49,18 +55,18 @@ async function fetchVaultSecrets(attempt = 1) {
     );
     return true;
   } catch (error) {
-    if (attempt < MAX_RETRIES) {
-      const delay = RETRY_DELAY_MS * attempt;
+    const delay = Math.min(RETRY_DELAY_MS * attempt, MAX_DELAY_MS);
+    if (Date.now() - STARTED + delay < WAIT_MS) {
       console.warn(
-        `⚠️  Vault attempt ${attempt}/${MAX_RETRIES} failed (${error.message}) — retrying in ${delay}ms…`,
+        `⚠️  Vault attempt ${attempt} failed (${error.message}) — retrying in ${delay}ms…`,
       );
       await new Promise((r) => setTimeout(r, delay));
       return fetchVaultSecrets(attempt + 1);
     }
     console.error(
-      `❌ Vault unreachable after ${MAX_RETRIES} attempts (${error.message}) — continuing with env vars only`,
+      `❌ Vault unreachable after ${attempt} attempts in ${Math.round((Date.now() - STARTED) / 1000)}s (${error.message}) — exiting so the container restarts`,
     );
-    return false;
+    process.exit(1);
   }
 }
 
