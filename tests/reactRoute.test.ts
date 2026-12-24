@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/discord/react/route";
 import { PUBLIC_CHANNEL_IDS } from "@/constants";
 
@@ -22,11 +22,6 @@ describe("POST /api/discord/react", () => {
   beforeEach(() => {
     upstream.mockClear();
     vi.stubGlobal("fetch", upstream);
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    vi.unstubAllEnvs();
   });
 
   it.each([
