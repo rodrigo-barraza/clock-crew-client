@@ -4,5 +4,3 @@ build
 next-env.d.ts
 node_modules
 .claude
-pnpm-lock.yaml
-pnpm-workspace.yaml
